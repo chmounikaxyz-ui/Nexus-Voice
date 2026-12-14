@@ -5,7 +5,8 @@ import { Server } from 'socket.io'
 
 const dev = process.env.NODE_ENV !== 'production'
 const port = Number(process.env.PORT) || 3000
-const hostname = process.env.HOSTNAME || '0.0.0.0'
+// Bind to 0.0.0.0 on cloud hosts like Render (where HOSTNAME is set to the container ID)
+const hostname = process.env.HOST || '0.0.0.0'
 
 const ROOM_PATTERN = /^[0-9]{4,12}$/
 const MAX_TEXT = 1000
@@ -36,7 +37,12 @@ const sanitizeTts = (tts) => {
   }
 }
 
-await nextApp.prepare()
+try {
+  await nextApp.prepare()
+} catch (err) {
+  console.error('Failed to prepare Next.js app (did pnpm build run?):', err)
+  process.exit(1)
+}
 
 const app = express()
 app.disable('x-powered-by')
